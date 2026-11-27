@@ -1,0 +1,581 @@
+﻿@using EmployeeManagement.Models;
+@model IEnumerable<EmployeeViewModel>
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+@{
+}
+
+<style>
+h1 {
+    font-family: 'Inter', sans-serif;
+    font-size: 2rem;
+    font-weight: 300;
+}
+
+input:focus {
+    border-color: cyan;
+}
+
+
+      #employee thead th {
+            background-color: #1E3A5F !important;
+            color: #FFFFFF !important;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 15px 12px;
+            text-align: center;
+            white-space: nowrap;
+            border: none;
+        }
+
+        #employee input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+
+</style>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center">
+    <div class="d-flex flex-column">
+    <h1 class="display-4 text-start text-primary">Employees</h1>
+    <p>Manage your employees and their information</p>
+    </div>
+    <button id="addbtn" class="btn btn-success border-1 rounded" data-bs-toggle="modal" data-bs-target="#exampleModal">Add Employee <i class="bi bi-plus-circle"></i></button>
+     </div>
+        <div class="search-bar input-group d-flex justify-content-around mt-5 gap-1">
+            <button id="filterbar" class="btn btn-info border-1 rounded p-2" data-bs-toggle="collapse" data-bs-target="#filter">Filter <i class="bi bi-funnel"></i></button>
+            <input id="searchbar" class="search-key form-control border-1 rounded p-2" type="text" value="@Context.Request.Query["searchKeyword"]" placeholder="Search Employees" />
+            <button id="searchbtn" class="btn btn-outline-primary border-1 rounded p-2">Search <i class="bi bi-search"></i></button>
+                <a asp-controller="Home" asp-action="Index" class="text-decoration-none btn btn-outline-danger me-3 p-2 border-1 rounded">
+                Clear  <i class="bi bi-x-circle"></i>
+                </a>
+            <button class="btn btn-danger border-1 rounded" id="deletebtn">Delete Selected<i class="bi bi-trash"></i></button>
+        </div>
+        <div class="collapse" id="filter">
+            <div class="card card-body mt-7">
+                <form id="filterForm" method="get" asp-controller="Home" asp-action="Index" novalidate>
+                    <div class="row g-3">
+                    <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="inputName">Name</label>
+                        <input type="text" class="form-control" id="filterName" Name="EmployeeName" value="@Context.Request.Query["EmployeeName"]" placeholder="Name"/>
+                    </div>
+                    </div>
+                     <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="filterDept">Department</label>
+                            <input type="text" class="form-control" id="filterDept" name="DepartmentName" value="@Context.Request.Query["DepartmentName"]" placeholder="Department" />
+                    </div>
+                    </div>
+                    </div>
+                    <div class="row g-3">
+                     <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="inputPosition">Position</label>
+                        <input type="text" class="form-control" id="filterPosition" name="Position" value="@Context.Request.Query["Position"]" placeholder="Position"/>
+                    </div>
+                    </div>
+                     <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="inputDate">Joining Date</label>
+                            <input type="date" class="form-control" id="filterDate" name="JoiningDate" value="@Context.Request.Query["JoiningDate"]" placeholder="Joining Date" />
+                    </div>
+                    </div>
+                    </div>
+                    <div class="row g-3">
+                     <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="inputSalary">Salary</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="filterSalary" name="Salary" value="@Context.Request.Query["Salary"]" placeholder="Salary" />
+                    </div>
+                    </div>
+                     <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="filterQual">Qualification</label>
+                            <input type="text" class="form-control" id="filterQual" name="QualificationName" value="@Context.Request.Query["QualificationName"]" placeholder="Qualification" />
+                    </div>
+                    </div>
+                    </div>
+                    <div class="row g-3">
+                    <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="inputMobile">Mobile</label>
+                            <input type="text" class="form-control" id="filterMobile" maxlength="20" name="Mobile" value="@Context.Request.Query["Mobile"]" placeholder="Mobile" />
+                    </div>
+                    </div>
+                    <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="inputEmail">Email</label>
+                            <input type="email" class="form-control" id="filterEmail" name="Email" value="@Context.Request.Query["Email"]" placeholder="Email" />
+                    </div>
+                    </div>
+                    </div>
+                    <input type="hidden" name="searchKeyword" id="hiddenKeyword" value="@Context.Request.Query["searchKeyword"]" />
+                    <div class="d-flex justify-content-between mt-5">
+                    <button class="btn btn-success" type="submit">Apply Filters</button>
+                       <a asp-controller="Home"
+                       asp-action="Index"
+                               asp-route-searchKeyword="@Context.Request.Query["searchKeyword"]" class="text-decoration-none text-white btn btn-secondary">
+                        Reset
+                    </a> 
+                    </div>
+                <div class="validation-errors text-danger mt-2"></div>
+                </form>
+            </div>
+        </div>
+        <div id="msg" class="alert alert-info mt-4 d-none"></div>
+    </div>
+
+    @if(Model.Any())
+    {
+        <div class="border mt-3 shadow-sm overflow-hidden bg-white">
+        <table class="table border table-striped table-bordered  align-middle table-hover table-responsive mb-0" id="employee">
+        <thead class="text-center">
+            <tr class="table-primary">
+                <th></th>
+                <th scope="col">Id</th>
+                <th scope="col">Employee Name</th>
+                <th scope="col">Department</th>
+                <th scope="col">Position</th>
+                <th scope="col">Joining Date</th>
+                <th scope="col">Salary</th>
+                <th scope="col">Qualification</th>
+                <th scope="col">Mobile</th>
+                <th scope="col">Email</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+             @foreach (var employee in Model)
+              {
+                <tr data-id = "@employee.Id">
+               <td><input type="checkbox" class="checkboxbatch" data-id = "@employee.Id"/></td>
+                <th scope="row">@employee.Id</th>
+                <td>@employee.EmployeeName</td>
+                <td>@employee.DepartmentName</td>
+                <td>@employee.Position</td>
+                <td>@employee.JoiningDate</td>
+                <td>@employee.Salary</td>
+                <td>@employee.QualificationName</td>
+                <td>@employee.Mobile</td>
+                <td>@employee.Email</td>
+                <td><button data-bs-toggle="modal" data-bs-target="#editModal" class="edit btn btn-outline-info editbtn" data-id="@employee.Id"><i class="bi bi-pencil-square me-1"></i>Edit</button></td>
+            </tr>
+            }
+        </tbody>
+    </table>
+        </div>
+    }
+    else
+    {
+        <div id="msg" class="alert alert-info mt-4">
+            No Employees Data Available
+        </div>
+    }
+    <div class="modal" id="exampleModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Add Employee Details</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="employeeForm" asp-controller="Employee" asp-action="Create" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+                        <div class="form-group">
+                        <label for="inputName">Name</label>
+                        <input type="text" class="form-control" id="inputName" Name="EmployeeName" placeholder="Enter Employee Name" required/>
+                        </div>
+                        <div class="form-group">
+                        <label for="inputDept">Department</label>
+                        <select id="inputDept" class="form-select" name="DepartmentId" required>
+                            <option value="" selected>Choose Department</option>
+                        </select>
+                        </div>
+                        <div class="form-group">
+                        <label for="inputPosition">Position</label>
+                        <input type="text" class="form-control" id="inputPosition" name="Position" required placeholder="Enter Position" />
+                        </div>
+  
+                        <div class="form-group">
+                            <label for="inputDate">Joining Date</label>
+                            <input type="date" class="form-control" id="inputDate" name="JoiningDate" required/>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inputSalary">Salary</label>
+                        <input type="number" step="0.01" min="0" class="form-control" id="inputSalary" name="Salary" placeholder="Enter Salary" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="inputQual">Qualification</label>
+                            <select id="inputQual" class="form-select" name="QualificationId" required>
+                                <option value="">Choose Qualification</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="inputMobile">Mobile</label>
+                        <input type="text" class="form-control" id="inputMobile" maxlength="20" name="Mobile" placeholder="Enter Mobile Number" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="inputEmail">Email</label>
+                        <input type="email" class="form-control" id="inputEmail" name="Email" placeholder="Enter Email" required />
+                        </div>
+                    <div class="validation-errors text-danger mt-2"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" form="employeeForm">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="editModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Edit Employee Details</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="editForm" asp-controller="Employee" asp-action="EditEmployee" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+                        <div class="form-group">
+                            <label for="editName">Name</label>
+                            <input type="text" class="form-control" id="editName" Name="EmployeeName" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="editDept">Department</label>
+                            <select id="editDept" class="form-select" name="DepartmentId" required>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editPosition">Position</label>
+                            <input type="text" class="form-control" id="editPosition" name="Position" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="editDate">Joining Date</label>
+                            <input type="date" class="form-control" id="editDate" name="JoiningDate" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="editSalary">Salary</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="editSalary" name="Salary" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="editQual">Qualification</label>
+                            <select id="editQual" class="form-select" name="QualificationId" required>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editMobile">Mobile</label>
+                            <input type="text" class="form-control" id="editMobile" maxlength="20" name="Mobile" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="editEmail">Email</label>
+                            <input type="email" class="form-control" id="editEmail" name="Email" required />
+                        </div>
+                        <input type="hidden" id="editEmployeeId" name="Id" />
+                    <div class="validation-errors text-danger mt-2"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" form="editForm">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+<script>
+    const inputDept = document.getElementById("inputDept");
+    const inputQual = document.getElementById("inputQual");
+    const searchKeyword = document.getElementById("searchbar");
+    const filterForm = document.getElementById("filterForm");
+    const hiddenKeyword = document.getElementById("hiddenKeyword");
+    const searchBtn = document.getElementById("searchbtn");
+    const editbtn = document.querySelectorAll(".editbtn");
+    const editName = document.getElementById("editName");
+    const editPosition = document.getElementById("editPosition");
+    const editDate = document.getElementById("editDate");
+    const editSalary = document.getElementById("editSalary");
+    const editQual = document.getElementById("editQual");
+    const editMobile = document.getElementById("editMobile");
+    const editEmail = document.getElementById("editEmail");
+    const editDept = document.getElementById("editDept");
+    const editEmployeeId = document.getElementById("editEmployeeId");
+    const deletebtn = document.getElementById("deletebtn");
+    const editForm = document.getElementById("editForm");
+    const employeeForm = document.getElementById("employeeForm");
+
+
+        employeeForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        clearMessage();
+        clearValidationErrors(employeeForm);
+
+        const formData = new FormData(employeeForm);
+
+        const res = await fetch(employeeForm.action, {
+            method: "POST",
+            body: formData
+        });
+
+        if (!res.ok) {
+            await displayValidationErrors(employeeForm, res);
+            return;
+        }
+
+        const data = await res.json();
+
+        const modalElement = document.getElementById("exampleModal");
+        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        modal.hide();
+
+        showMessage(data.message);
+
+        setTimeout(() => location.reload(), 500);
+    });
+
+    deletebtn.addEventListener("click", async () => {
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+        const employeeIds = [];
+        clearMessage();
+        const checkedboxes = document.querySelectorAll(".checkboxbatch:checked");
+        checkedboxes.forEach(checkedbox => {
+        employeeIds.push(checkedbox.dataset.id);
+         });
+        if(employeeIds.length == 0) {
+            showMessage("Choose the employee to be deleted");
+            return;
+        }
+        const res = await fetch("Employee/Delete" , {
+            method: "DELETE",
+            headers: {"Content-Type": "application/json",
+            "RequestVerificationToken" : token },
+            body: JSON.stringify(employeeIds)
+        })
+        if(!res.ok) {
+            showMessage("Deletion failed");
+            return;
+        }
+        const data = await res.json();
+        showMessage(data.message);
+            setTimeout(() => {
+        location.reload();
+    }, 500);
+    });
+
+
+
+    editbtn.forEach(btn => {
+        btn.addEventListener("click", async () => {
+            clearMessage();
+         const depres = await fetch("/Home/GetDepartments");
+          if(!depres.ok) {
+            ShowMessage("No Departments exist");
+            return;
+        }
+        console.log(rows.length);
+        const departments = await depres.json();
+        departments.forEach(department => {
+            const option = document.createElement("option");
+            option.textContent = department.departmentName;
+            option.value = department.id;
+            editDept.appendChild(option);
+        });
+            let employeeId = btn.dataset.id;
+            const empres = await fetch(`/Employee/GetEmployee?EmployeeId=${employeeId}`);
+            if(!empres.ok) {
+                showMessage("Edit changes failed");
+                return;
+            }
+            const data = await empres.json();
+            console.log(data);
+            const depId = data.departmentId;
+         const res = await fetch(`/Home/GetQualifications?departmentId=${depId}`);
+        if(!res.ok) {
+            showMessage("No Qualifications exist");
+            return;
+        }
+        const qualifications = await res.json();
+        qualifications.forEach(qualification => {
+            const option = document.createElement("option");
+            option.textContent = qualification.qualificationName;
+            option.value = qualification.id;
+            editQual.appendChild(option);
+        });
+            editName.value = data.employeeName;
+            editDept.value = data.departmentId;
+            editPosition.value = data.position;
+            editDate.value = data.joiningDate;
+            editSalary.value = data.salary;
+            editQual.value = data.qualificationName;
+            editMobile.value = data.mobile;
+            editEmail.value = data.email;
+            editQual.value = data.qualificationId;
+            editEmployeeId.value = employeeId;
+            
+        })
+    })
+
+    editForm.addEventListener("submit", async(e) => {
+        e.preventDefault();
+        clearMessage();
+        const formData = new FormData(editForm);
+        const res = await fetch(editForm.action, {
+            method: "PUT",
+            body: formData
+        });
+        if(!res.ok) {
+            await displayValidationErrors(editForm, res);
+            return;
+        }
+        const data = await res.json();
+       const modalElement = document.getElementById("editModal");
+       const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        modal.hide();
+        showMessage(data.message);
+        setTimeout(() => {
+            location.reload();
+       }, 500);
+    });
+    
+
+    searchBtn.addEventListener("click", () => {
+        clearMessage();
+        hiddenKeyword.value = searchKeyword.value;
+        filterForm.submit();
+    });
+
+
+    const table = document.getElementById("employee");
+    const rows = document.querySelectorAll("tbody tr");
+    const msg = document.getElementById("msg");
+
+    inputDept.addEventListener("change", async (e)=> {
+        clearMessage();
+        inputQual.innerHTML = "";
+        if(inputDept.value === "") {
+            inputQual.disabled = true;
+            inputQual.innerHTML = '<option value="">Please choose department</option>';
+        }
+        else {
+        inputQual.disabled = false;
+        const depId = e.target.value;
+        const res = await fetch(`/Home/GetQualifications?departmentId=${depId}`);
+        if(!res.ok) {
+            showMessage("No Qualifications exist");
+            return;
+        }
+        const qualifications = await res.json();
+        qualifications.forEach(qualification => {
+            const option = document.createElement("option");
+            option.textContent = qualification.qualificationName;
+            option.value = qualification.id;
+            inputQual.appendChild(option);
+        });
+        }
+    })
+
+    editDept.addEventListener("change", async (e)=> {
+        clearMessage();
+        editQual.innerHTML = "";
+        if(editDept.value === "") {
+            editQual.disabled = true;
+            editQual.innerHTML = '<option value="">Please choose department</option>';
+        }
+        else {
+        editQual.disabled = false;
+        const depId = e.target.value;
+        const res = await fetch(`/Home/GetQualifications?departmentId=${depId}`);
+        if(!res.ok) {
+            showMessage("No Qualifications exist");
+            return;
+        }
+        const qualifications = await res.json();
+        qualifications.forEach(qualification => {
+            const option = document.createElement("option");
+            option.textContent = qualification.qualificationName;
+            option.value = qualification.id;
+            editQual.appendChild(option);
+        });
+        }
+    })
+
+    rows.forEach(row => {
+        row.addEventListener("dblclick", async() => {
+            const employeeId = row.dataset.id;
+            window.location.href = `/Employee/EmployeeDetails/${employeeId}`;
+        })
+    })
+
+    const InitializeDepartment = async () => {
+    inputQual.disabled = true;
+    inputQual.innerHTML = '<option value="">Please choose department</option>';
+         const res = await fetch("/Home/GetDepartments");
+          if(!res.ok) {
+            showMessage("No Departments exist");
+            return;
+        }
+        console.log(rows.length);
+        const departments = await res.json();
+        departments.forEach(department => {
+            const option = document.createElement("option");
+            option.textContent = department.departmentName;
+            option.value = department.id;
+            inputDept.appendChild(option);
+        });
+    }
+
+    const showMessage = (message) => {
+        msg.textContent = message;
+        msg.classList.remove("d-none");
+    }
+
+        const clearMessage = () => {
+        msg.textContent = "";
+        msg.classList.add("d-none");
+    }
+
+        const clearValidationErrors = (form) => {
+        form.querySelector(".validation-errors").innerHTML = "";
+    };
+
+    const displayValidationErrors = async (form, response) => {
+        const errorContainer = form.querySelector(".validation-errors");
+        errorContainer.innerHTML = "";
+
+        const data = await response.json();
+        const errors = data.errors ?? data;
+
+        Object.values(errors).forEach(messages => {
+            if (!Array.isArray(messages)) {
+                messages = [messages];
+            }
+
+            messages.forEach(message => {
+                const error = document.createElement("div");
+                error.textContent = message;
+                errorContainer.appendChild(error);
+            });
+        });
+
+        if (errorContainer.innerHTML === "") {
+            errorContainer.textContent = "Please check the entered details.";
+        }
+    };
+
+    clearMessage();
+    InitializeDepartment();
+</script>

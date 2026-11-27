@@ -1,0 +1,650 @@
+﻿@using EmployeeManagement.Models;
+@model EmployeeDetailsView
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+@{
+}
+<style>
+h1, h2 {
+    font-family: 'Inter', sans-serif;
+    font-size: 2rem;
+    font-weight: 300;
+}
+
+    input:focus {
+        border-color: cyan;
+    }
+
+
+    #employee thead th {
+        background-color: #1E3A5F !important;
+        color: #FFFFFF !important;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 15px 12px;
+        text-align: center;
+        border: none;
+    }
+
+    #employee input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+    }
+</style>
+
+@if (Model.Employeedetails != null)
+{
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center">
+    <h2 class="display-4 text-start text-primary">Employee Details</h2>
+            <div class="d-flex justify-content-start align-items-center p-0">
+                <button class="btn btn-success me-5" data-bs-toggle="modal" data-bs-target="#attendanceModal" id="attendancebtn"><i class="bi bi-plus-circle"></i> Add Attendance</button>
+            <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Previous
+            </a>
+        </div>
+        </div>
+
+        <div class="border my-5 shadow-sm overflow-hidden bg-white table-responsive">
+            <table class="table border table-striped table-hover table-bordered text-center align-middle table-responsive mb-0" id="employee">
+                <thead class="text-center align-middle">
+                    <tr class="table-primary">
+                        <th scope="col">Id</th>
+                        <th scope="col">Employee Name</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Position</th>
+                        <th scope="col">Joining Date</th>
+                        <th scope="col">Salary</th>
+                        <th scope="col">Qualification</th>
+                        <th scope="col">Mobile</th>
+                        <th scope="col">Email</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-id="@Model.Employeedetails.Id">
+                        <th scope="row">@Model.Employeedetails.Id</th>
+                         <td>@Model.Employeedetails.EmployeeName</td>
+                        <td>@Model.Employeedetails.DepartmentName</td>
+                        <td>@Model.Employeedetails.Position</td>
+                        <td>@Model.Employeedetails.JoiningDate</td>
+                        <td>@Model.Employeedetails.Salary</td>
+                        <td>@Model.Employeedetails.QualificationName</td>
+                        <td>@Model.Employeedetails.Mobile</td>
+                        <td>@Model.Employeedetails.Email</td>
+                        <td><button data-bs-toggle="modal" data-bs-target="#editModal" class="edit btn btn-outline-info" id="editbtn" data-id="@Model.Employeedetails.Id"><i class="bi bi-pencil-square me-1"></i>Edit</button></td>
+                        </tr>
+                </tbody>
+            </table>
+
+            <div id="message" class="alert alert-info mt-4 d-none"></div>
+        </div>
+        <div class="modal" id="editModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Edit Employee Details</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editForm" asp-controller="Employee" asp-action="EditEmployee" method="post" novalidate>
+                            @Html.AntiForgeryToken()
+                            <div class="form-group">
+                                <label for="editName">Name</label>
+                                <input type="text" class="form-control" id="editName" Name="EmployeeName" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="editDept">Department</label>
+                                <select id="editDept" class="form-select" name="DepartmentId" required>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editPosition">Position</label>
+                                <input type="text" class="form-control" id="editPosition" name="Position" required />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editDate">Joining Date</label>
+                                <input type="date" class="form-control" id="editDate" name="JoiningDate" required />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editSalary">Salary</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="editSalary" name="Salary" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="editQual">Qualification</label>
+                                <select id="editQual" class="form-select" name="QualificationId" required>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editMobile">Mobile</label>
+                                <input type="text" class="form-control" id="editMobile" maxlength="20" name="Mobile" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="editEmail">Email</label>
+                                <input type="email" class="form-control" id="editEmail" name="Email" required />
+                            </div>
+                            <input type="hidden" id="editEmployeeId" name="Id" />
+                            <div class="validation-errors text-danger mt-2"></div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary" form="editForm">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="attendanceModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Add Attendance details for @Model.Employeedetails.EmployeeName</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="attendanceForm" asp-controller="Employee" asp-action="AddAttendance" method="post" novalidate>
+                            @Html.AntiForgeryToken()
+                            <div class="form-group">
+                                <label for="attendanceDate">Date</label>
+                                <input type="date" class="form-control" id="attendanceDate" Name="AttendanceDate" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="attendanceStatus">Status</label>
+                                <select id="attendanceStatus" class="form-select" name="StatusId" required>
+                                    <option value="" selected>Select Status</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="attendanceHours">Hours</label>
+                                <input type="number" class="form-control" id="attendanceHours" name="Hours"/>
+                            </div> 
+                            <div class="form-group">
+                                <label for="leaveType">Leave Type</label>
+                                <select id="leaveType" class="form-select" name="LeaveType">
+                                    <option value = "" selected>Choose Leave Type</option>
+                                </select>
+                            </div>
+                            <input type="hidden" id="attendanceEmployeeId" name="EmployeeId" value="@Model.Employeedetails.Id" />
+                            <div class="validation-errors text-danger mt-2"></div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary" form="attendanceForm">Add</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+        <div id="msg" class="alert alert-info mt-4">
+            Employee Not Found
+        </div>
+}
+
+    @if (Model.Attendancedetails.Count == 0)
+    {
+        <div id="msg" class="alert alert-info mt-4">
+            NO records available
+        </div>
+    } else
+    {
+        <div class=" my-5 shadow-sm overflow-hidden bg-white table-responsive">
+        <div class="mt-4 mb-2">
+            <div class="d-flex justify-content-between">
+            <h4 class="text-primary">Attendance Details</h4>
+            <button class="btn btn-danger border-1 rounded me-5" id="deletebtn">Delete Selected<i class="bi bi-trash"></i></button>
+           </div>
+            <hr class="border-primary opacity-50" />
+        </div>
+            <table class="table border table-striped table-bordered text-center align-middle table-hover mb-0 " id="employee">
+                <thead class="text-center align-middle">
+                    <tr class="table-primary">
+                        <th></th>
+                        <th scope="col">Id</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Hours</th>
+                        <th scope="col">Leave Type</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var attendance in Model.Attendancedetails)
+                    {
+                        <tr data-id="@attendance.Id">
+                            <td><input type="checkbox" class="checkboxbatch" data-id="@attendance.Id" /></td>
+                            <th scope="row">@attendance.Id</th>
+                            <td>@attendance.AttendanceDate</td>
+                            <td>@attendance.StatusName</td>
+                            <td>@(attendance.Hours?.ToString() ?? "-")</td>
+                            <td>@(attendance.LeaveType?.ToString() ?? "—")</td>
+                            <td><button data-bs-toggle="modal" data-bs-target="#editattendanceModal" class="edit btn btn-outline-info" id="editattendancebtn" data-id="@attendance.Id"><i class="bi bi-pencil-square me-1"></i>Edit</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        <div class="modal" id="editattendanceModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Edit Attendance Details</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editattendanceForm" asp-controller="Employee" asp-action="EditAttendance" method="post" novalidate>
+                            @Html.AntiForgeryToken()
+                            <div class="form-group">
+                                <label for="aDate">Date</label>
+                                <input type="date" class="form-control" id="aDate" Name="AttendanceDate" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="aStatus">Status</label>
+                                <select id="aStatus" class="form-select" name="StatusId" required>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="aHours">Hours</label>
+                                <input type="number" class="form-control" id="aHours" name="Hours" />
+                            </div>
+                            <div class="form-group">
+                                <label for="leave">Leave Type</label>
+                                <select id="leave" class="form-select" name="LeaveType">
+                                </select>
+                            </div>
+                            <input type="hidden" id="attendanceEmployeeId" name="EmployeeId" value="@Model.Employeedetails.Id" />
+                            <input type="hidden" id="attendanceId" name="Id"/>
+                            <div class="validation-errors text-danger mt-2"></div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary" form="editattendanceForm">Save changes</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    }
+<script>
+    const editbtn = document.getElementById("editbtn");
+    const editForm = document.getElementById("editForm");
+    const msg = document.getElementById("message");
+    const editName = document.getElementById("editName");
+    const editPosition = document.getElementById("editPosition");
+    const editDate = document.getElementById("editDate");
+    const editSalary = document.getElementById("editSalary");
+    const editQual = document.getElementById("editQual");
+    const editMobile = document.getElementById("editMobile");
+    const editEmail = document.getElementById("editEmail");
+    const editDept = document.getElementById("editDept");
+    const deletebtn = document.getElementById("deletebtn");
+    const editEmployeeId = document.getElementById("editEmployeeId");
+
+    const attendanceStatus = document.getElementById("attendanceStatus");
+    const hours = document.getElementById("attendanceHours");
+    const leavetype = document.getElementById("leaveType");
+    const attendanceForm = document.getElementById("attendanceForm");
+    const attendanceBtn = document.getElementById("attendancebtn");
+
+    const editattendancebtn = document.getElementById("editattendancebtn");
+    const editAttendanceForm = document.getElementById("editattendanceForm");
+    const attendanceDate = document.getElementById("aDate");
+    const aStatus = document.getElementById("aStatus");
+    const attendanceHours = document.getElementById("aHours");
+    const attendanceLeaveType = document.getElementById("leave");
+
+    const attendanceEmployeeId = document.getElementById("attendanceEmployeeId");
+    const attendanceId = document.getElementById("attendanceId");
+
+    const checkboxes = document.querySelectorAll(".checkboxbatch:checked");
+
+    editbtn.addEventListener("click", async() => {
+        const depres = await fetch("/Home/GetDepartments");
+          if(!depres.ok) {
+            ShowMessage("No Departments exist");
+            return;
+        }
+        const departments = await depres.json();
+        departments.forEach(department => {
+            const option = document.createElement("option");
+            option.textContent = department.departmentName;
+            option.value = department.id;
+            editDept.appendChild(option);
+        });
+            let employeeId = editbtn.dataset.id;
+            const empres = await fetch(`/Employee/GetEmployee?EmployeeId=${employeeId}`);
+            if(!empres.ok) {
+                showMessage("Edit changes failed");
+                return;
+            }
+            const data = await empres.json();
+            console.log(data);
+            const depId = data.departmentId;
+         const res = await fetch(`/Home/GetQualifications?departmentId=${depId}`);
+        if(!res.ok) {
+            showMessage("No Qualifications exist");
+            return;
+        }
+        const qualifications = await res.json();
+        qualifications.forEach(qualification => {
+            const option = document.createElement("option");
+            option.textContent = qualification.qualificationName;
+            option.value = qualification.id;
+            editQual.appendChild(option);
+        });
+            editName.value = data.employeeName;
+            editDept.value = data.departmentId;
+            editPosition.value = data.position;
+            editDate.value = data.joiningDate;
+            editSalary.value = data.salary;
+            editQual.value = data.qualificationName;
+            editMobile.value = data.mobile;
+            editEmail.value = data.email;
+            editQual.value = data.qualificationId;
+            editEmployeeId.value = data.id;
+
+        });
+
+        editDept.addEventListener("change", async (e)=> {
+        clearMessage();
+        editQual.innerHTML = "";
+        if(editDept.value === "") {
+            editQual.disabled = true;
+            editQual.innerHTML = '<option value="">Please choose department</option>';
+        }
+        else {
+        editQual.disabled = false;
+        const depId = e.target.value;
+        const res = await fetch(`/Home/GetQualifications?departmentId=${depId}`);
+        if(!res.ok) {
+            showMessage("No Qualifications exist");
+            return;
+        }
+        const qualifications = await res.json();
+        qualifications.forEach(qualification => {
+            const option = document.createElement("option");
+            option.textContent = qualification.qualificationName;
+            option.value = qualification.id;
+            editQual.appendChild(option);
+        });
+        }
+    })
+
+    editForm.addEventListener("submit", async(e) => {
+        e.preventDefault();
+        clearMessage();
+        clearValidationErrors(editForm);
+        const formData = new FormData(editForm);
+        const res = await fetch(editForm.action, {
+            method: "PUT",
+            body: formData
+        });
+        if(!res.ok) {
+            await displayValidationErrors(editForm, res);
+            return;
+        }
+        const data = await res.json();
+       const modalElement = document.getElementById("editModal");
+       const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        modal.hide();
+        showMessage(data.message);
+        setTimeout(() => {
+            location.reload();
+    }, 500);
+    });
+
+    const showMessage = (message) => {
+        msg.textContent = message;
+        msg.classList.remove("d-none");
+    }
+
+        const clearMessage = () => {
+        msg.textContent = "";
+        msg.classList.add("d-none");
+    }
+
+    async function initializeStatus() {
+
+        leaveType.disabled = true;
+        hours.disabled = true;
+
+        const res = await fetch("/Employee/GetStatus");
+        if(!res.ok) {
+            showMessage("No status found");
+            return;
+        }
+        const data = await res.json();
+        data.forEach(status => {
+            const option = document.createElement("option");
+            option.textContent = status.statusName;
+            option.value = status.id;
+            attendanceStatus.append(option);
+        });
+    }
+
+    if(attendanceStatus) {
+    attendanceStatus.addEventListener("change", async () => {
+        console.log(attendanceStatus.value);
+        if(attendanceStatus.value == 1) {
+           leaveType.disabled = true;
+           hours.disabled = false;
+        } else {
+            leaveType.disabled = false;
+            hours.disabled = true;
+            const res = await fetch("/Employee/GetLeaveTypes");
+        if(!res.ok) {
+            showMessage("No Leave Type found");
+            return;
+        }
+        const data = await res.json();
+        data.forEach(type => {
+            const option = document.createElement("option");
+            option.textContent = type;
+            option.value = type;
+            leaveType.append(option);
+        });
+        }
+    });
+    }
+
+    if(attendanceForm) {
+    attendanceForm.addEventListener("submit", async(e) => {
+        e.preventDefault();
+        clearMessage();
+        clearValidationErrors(attendanceForm);
+        const formData = new FormData(attendanceForm);
+        const res = await fetch(attendanceForm.action, {
+            method: "POST",
+            body: formData
+        })
+        if(!res.ok) {
+            await displayValidationErrors(attendanceForm, res);
+            return;
+        }
+        const data = await res.json();
+        const modalElement = document.getElementById("attendanceModal");
+        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        modal.hide();
+        showMessage(data.message);
+               setTimeout(() => {
+            location.reload();
+    }, 500);
+    });
+    }
+
+    if(editattendancebtn) {
+    editattendancebtn.addEventListener("click", async () => {
+        clearMessage();
+
+        leave.disabled = true;
+        hours.disabled = true;
+
+        const statres = await fetch("/Employee/GetStatus");
+        if(!statres.ok) {
+            showMessage("No status found");
+            return;
+        }
+        const statuses = await statres.json();
+        statuses.forEach(status => {
+            const option = document.createElement("option");
+            option.textContent = status.statusName;
+            option.value = status.id;
+            aStatus.append(option);
+        });
+        let AttendId = editattendancebtn.dataset.id;
+        const res = await fetch(`/Employee/GetAttendanceDetails?AttendanceId=${AttendId}`);
+        if(!res.ok) {
+            const err = await res.text();
+            showMessage(err);
+            return;
+        }
+        const data = await res.json();
+        attendanceDate.value = data.attendanceDate;
+        aStatus.value = data.statusId;
+        attendanceHours.value = data.hours;
+        attendanceLeaveType.value = data.leaveType;
+        attendanceId.value = data.id;
+         if(aStatus.value == 1) {
+           leaveType.disabled = true;
+           hours.disabled = false;
+        } else {
+            leaveType.disabled = false;
+            hours.disabled = true;
+        }
+    })
+    }
+
+    if(aStatus) {
+    aStatus.addEventListener("change", async () => {
+        aStatus.innerHTML = "";
+        aStatus.innerHTML = "";
+        if(aStatus.value == 1) {
+           attendanceLeaveType.disabled = true;
+           attendanceHours.disabled = false;
+        } else {
+            attendanceLeaveType.disabled = false;
+            attendanceHours.disabled = true;
+            const res = await fetch("/Employee/GetLeaveTypes");
+        if(!res.ok) {
+            showMessage("No Leave Type found");
+            return;
+        }
+        const data = await res.json();
+        data.forEach(type => {
+            const option = document.createElement("option");
+            option.textContent = type;
+            option.value = type;
+            attendanceLeaveType.append(option);
+        });
+        }
+    });
+    }
+
+    if(editAttendanceForm) {
+    editAttendanceForm.addEventListener("submit", async(e) => {
+        e.preventDefault();
+        clearMessage();
+        clearValidationErrors(editAttendanceForm);
+        const formData = new FormData(editAttendanceForm);
+        const res = await fetch("/Employee/EditAttendance",{
+            method: "PUT",
+            body: formData
+        });
+        if(!res.ok) {
+            await displayValidationErrors(editAttendanceForm, res);
+            return;
+        }
+        const data = await res.json();
+        const modalElement = document.getElementById("editattendanceModal");
+        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        modal.hide();
+        showMessage(data.message);
+        setTimeout(()=>{
+            location.reload();
+        }, 500);
+    });
+    }
+
+    if(deletebtn)
+    {
+    deletebtn.addEventListener("click", async() => {
+        clearMessage();
+        const checkboxes = document.querySelectorAll(".checkboxbatch:checked");
+        const attendanceIds = [];
+        checkboxes.forEach(checkbox => {
+            attendanceIds.push(checkbox.dataset.id);
+        });
+          if(attendanceIds.length == 0) {
+            showMessage("Choose the attendance details to be deleted");
+            return;
+        }
+        const res = await fetch('/Employee/DeleteAttendance', {
+        method: "DELETE",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(attendanceIds),
+        })
+
+        if(!res.ok) {
+            const text = await res.text();
+            showMessage(text);
+            return;
+        }
+        const data = await res.json();
+        showMessage(data.message);
+        setTimeout(() => {
+            location.reload();
+        }, 500);
+    });
+    }
+
+     const clearValidationErrors = (form) => {
+        form.querySelector(".validation-errors").innerHTML = "";
+    };
+
+        const displayValidationErrors = async (form, response) => {
+        const errorContainer = form.querySelector(".validation-errors");
+        errorContainer.innerHTML = "";
+
+        const responseText = await response.text();
+
+        let data;
+
+        try {
+            data = JSON.parse(responseText);
+        }
+        catch {
+            console.error("Server response:", responseText);
+            errorContainer.textContent = "Something went wrong.";
+            return;
+        }
+
+        const errors = data.errors ?? data;
+
+        Object.values(errors).forEach(messages => {
+            if (!Array.isArray(messages)) {
+                messages = [messages];
+            }
+
+            messages.forEach(message => {
+                const error = document.createElement("div");
+                error.textContent = message;
+                errorContainer.appendChild(error);
+            });
+        });
+    };
+
+    initializeStatus();
+</script>
