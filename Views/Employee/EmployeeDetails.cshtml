@@ -67,7 +67,7 @@ h1, h2 {
                 </thead>
                 <tbody>
                     <tr data-id="@Model.Employeedetails.Id">
-                        <th scope="row">@Model.Employeedetails.Id</th>
+                        <th class="text-muted" scope="row">@Model.Employeedetails.Id</th>
                          <td>@Model.Employeedetails.EmployeeName</td>
                         <td>@Model.Employeedetails.DepartmentName</td>
                         <td>@Model.Employeedetails.Position</td>
@@ -81,7 +81,7 @@ h1, h2 {
                 </tbody>
             </table>
 
-            <div id="message" class="alert alert-info mt-4 d-none"></div>
+            <div id="message" class="alert mt-4 d-none" role="alert"></div>
         </div>
         <div class="modal" id="editModal">
             <div class="modal-dialog">
@@ -204,7 +204,7 @@ else
         <div class="mt-4 mb-2">
             <div class="d-flex justify-content-between">
             <h4 class="text-primary">Attendance Details</h4>
-            <button class="btn btn-danger border-1 rounded me-5" id="deletebtn">Delete Selected<i class="bi bi-trash"></i></button>
+                <button class="btn btn-danger border-1 rounded me-5" data-bs-toggle="modal" data-bs-target="#deleteattendanceModal">Delete Selected<i class="bi bi-trash"></i></button>
            </div>
             <hr class="border-primary opacity-50" />
         </div>
@@ -225,12 +225,12 @@ else
                     {
                         <tr data-id="@attendance.Id">
                             <td><input type="checkbox" class="checkboxbatch" data-id="@attendance.Id" /></td>
-                            <th scope="row">@attendance.Id</th>
-                            <td>@attendance.AttendanceDate</td>
-                            <td>@attendance.StatusName</td>
-                            <td>@(attendance.Hours?.ToString() ?? "-")</td>
-                            <td>@(attendance.LeaveType?.ToString() ?? "—")</td>
-                            <td><button data-bs-toggle="modal" data-bs-target="#editattendanceModal" class="edit btn btn-outline-info" id="editattendancebtn" data-id="@attendance.Id"><i class="bi bi-pencil-square me-1"></i>Edit</button></td>
+                            <th class="text-muted" scope="row">@attendance.Id</th>
+                            <td class="fw-semibold text-dark">@attendance.AttendanceDate</td>
+                            <td class="@(attendance.StatusName == "Present" ? "text-success" : "text-danger")">@attendance.StatusName</td>
+                            <td class="fw-semibold text-dark">@(attendance.Hours?.ToString() ?? "-")</td>
+                            <td class="text-muted">@(attendance.LeaveType?.ToString() ?? "—")</td>
+                            <td><button data-bs-toggle="modal" data-bs-target="#editattendanceModal" class="edit btn btn-outline-info editattendancebtn" data-id="@attendance.Id"><i class="bi bi-pencil-square me-1"></i>Edit</button></td>
                         </tr>
                     }
                 </tbody>
@@ -262,6 +262,10 @@ else
                             <div class="form-group">
                                 <label for="leave">Leave Type</label>
                                 <select id="leave" class="form-select" name="LeaveType">
+                                        <option value="0">Casual Leave</option>
+                                        <option value="1">Sick Leave</option>
+                                        <option value="2">Earned Leave</option>
+                                        <option value="3">Unpaid Leave</option>
                                 </select>
                             </div>
                             <input type="hidden" id="attendanceEmployeeId" name="EmployeeId" value="@Model.Employeedetails.Id" />
@@ -278,6 +282,24 @@ else
         </div>
         </div>
     }
+<div class="modal" id="deleteattendanceModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Delete Attendance?</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this attendance details? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer d-flex justify-content-end gap-3">
+                <button type="button" id="deleteBtn" class="btn btn-danger">Delete</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
 <script>
     const editbtn = document.getElementById("editbtn");
     const editForm = document.getElementById("editForm");
@@ -290,7 +312,7 @@ else
     const editMobile = document.getElementById("editMobile");
     const editEmail = document.getElementById("editEmail");
     const editDept = document.getElementById("editDept");
-    const deletebtn = document.getElementById("deletebtn");
+    const deletebtn = document.getElementById("deleteBtn");
     const editEmployeeId = document.getElementById("editEmployeeId");
 
     const attendanceStatus = document.getElementById("attendanceStatus");
@@ -299,7 +321,7 @@ else
     const attendanceForm = document.getElementById("attendanceForm");
     const attendanceBtn = document.getElementById("attendancebtn");
 
-    const editattendancebtn = document.getElementById("editattendancebtn");
+    const editattendancebtn = document.querySelectorAll(".editattendancebtn");
     const editAttendanceForm = document.getElementById("editattendanceForm");
     const attendanceDate = document.getElementById("aDate");
     const aStatus = document.getElementById("aStatus");
@@ -310,6 +332,7 @@ else
     const attendanceId = document.getElementById("attendanceId");
 
     const checkboxes = document.querySelectorAll(".checkboxbatch:checked");
+
 
     editbtn.addEventListener("click", async() => {
         const depres = await fetch("/Home/GetDepartments");
@@ -327,7 +350,7 @@ else
             let employeeId = editbtn.dataset.id;
             const empres = await fetch(`/Employee/GetEmployee?EmployeeId=${employeeId}`);
             if(!empres.ok) {
-                showMessage("Edit changes failed");
+                showMessage("Edit changes failed", "danger");
                 return;
             }
             const data = await empres.json();
@@ -400,15 +423,22 @@ else
        const modalElement = document.getElementById("editModal");
        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
         modal.hide();
-        showMessage(data.message);
+        showMessage(data.message, "success");
         setTimeout(() => {
             location.reload();
     }, 500);
     });
 
-    const showMessage = (message) => {
+    const showMessage = (message, type="info") => {
         msg.textContent = message;
-        msg.classList.remove("d-none");
+            msg.classList.remove(
+        "d-none",
+        "alert-success",
+        "alert-danger",
+        "alert-warning",
+        "alert-info"
+    );
+       msg.classList.add(`alert-${type}`);
     }
 
         const clearMessage = () => {
@@ -478,7 +508,7 @@ else
         const modalElement = document.getElementById("attendanceModal");
         const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
         modal.hide();
-        showMessage(data.message);
+        showMessage(data.message, "success");
                setTimeout(() => {
             location.reload();
     }, 500);
@@ -486,11 +516,13 @@ else
     }
 
     if(editattendancebtn) {
-    editattendancebtn.addEventListener("click", async () => {
+   editattendancebtn.forEach(btn => {
+     btn.addEventListener("click", async () => {
         clearMessage();
+        aStatus.innerHTML = "";
 
-        leave.disabled = true;
-        hours.disabled = true;
+         attendanceLeaveType.disabled = true;
+         attendanceHours.disabled = true;
 
         const statres = await fetch("/Employee/GetStatus");
         if(!statres.ok) {
@@ -504,33 +536,33 @@ else
             option.value = status.id;
             aStatus.append(option);
         });
-        let AttendId = editattendancebtn.dataset.id;
+        let AttendId = btn.dataset.id;
         const res = await fetch(`/Employee/GetAttendanceDetails?AttendanceId=${AttendId}`);
         if(!res.ok) {
             const err = await res.text();
-            showMessage(err);
+            showMessage(err, "danger");
             return;
         }
         const data = await res.json();
         attendanceDate.value = data.attendanceDate;
         aStatus.value = data.statusId;
         attendanceHours.value = data.hours;
+        console.log(data.leaveType);
         attendanceLeaveType.value = data.leaveType;
         attendanceId.value = data.id;
          if(aStatus.value == 1) {
-           leaveType.disabled = true;
-           hours.disabled = false;
+            attendanceLeaveType.disabled = true;
+            attendanceHours.disabled = false;
         } else {
-            leaveType.disabled = false;
-            hours.disabled = true;
+             attendanceLeaveType.disabled = false;
+             attendanceHours.disabled = true;
         }
     })
-    }
+    })}
 
     if(aStatus) {
     aStatus.addEventListener("change", async () => {
-        aStatus.innerHTML = "";
-        aStatus.innerHTML = "";
+
         if(aStatus.value == 1) {
            attendanceLeaveType.disabled = true;
            attendanceHours.disabled = false;
@@ -571,7 +603,7 @@ else
         const modalElement = document.getElementById("editattendanceModal");
         const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
         modal.hide();
-        showMessage(data.message);
+        showMessage(data.message, "success");
         setTimeout(()=>{
             location.reload();
         }, 500);
@@ -588,7 +620,7 @@ else
             attendanceIds.push(checkbox.dataset.id);
         });
           if(attendanceIds.length == 0) {
-            showMessage("Choose the attendance details to be deleted");
+            showMessage("Choose the attendance details to be deleted", "warning");
             return;
         }
         const res = await fetch('/Employee/DeleteAttendance', {
@@ -599,11 +631,12 @@ else
 
         if(!res.ok) {
             const text = await res.text();
-            showMessage(text);
+            showMessage(text, "danger");
             return;
         }
+
         const data = await res.json();
-        showMessage(data.message);
+        showMessage(data.message, "success");
         setTimeout(() => {
             location.reload();
         }, 500);
