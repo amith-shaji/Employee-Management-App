@@ -37,6 +37,12 @@ input:focus {
             cursor: pointer;
         }
 
+        .required::after {
+            content: " *";
+            color: #d93025;
+            font-weight: bold;
+        }
+
 
 </style>
 
@@ -55,7 +61,7 @@ input:focus {
                 <a asp-controller="Home" asp-action="Index" class="text-decoration-none btn btn-outline-danger me-3 p-2 border-1 rounded">
                 Clear  <i class="bi bi-x-circle"></i>
                 </a>
-            <button class="btn btn-danger border-1 rounded" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete Selected<i class="bi bi-trash"></i></button>
+            <button class="btn btn-danger border-1 rounded" data-bs-toggle="modal" data-bs-target="#deleteModal" id="deletemainbtn" disabled>Delete Selected<i class="bi bi-trash"></i></button>
         </div>
         <div class="collapse" id="filter">
             <div class="card card-body mt-7">
@@ -79,12 +85,14 @@ input:focus {
                     <div class="form-group">
                         <label for="inputPosition">Position</label>
                         <input type="text" class="form-control" id="filterPosition" name="Position" value="@Context.Request.Query["Position"]" placeholder="Position"/>
+                           
                     </div>
                     </div>
                      <div class="col-md-6">
                     <div class="form-group">
                         <label for="inputDate">Joining Date</label>
                             <input type="date" class="form-control" id="filterDate" name="JoiningDate" value="@Context.Request.Query["JoiningDate"]" placeholder="Joining Date" />
+                            
                     </div>
                     </div>
                     </div>
@@ -129,7 +137,6 @@ input:focus {
                 </form>
             </div>
         </div>
-    <div id="msg" class="alert mt-4 d-none" role="alert"></div>
     </div>
 
     @if(Model.Any())
@@ -138,7 +145,7 @@ input:focus {
         <table class="table border table-striped table-bordered  align-middle table-hover table-responsive mb-0" id="employee">
         <thead class="text-center">
             <tr class="table-primary">
-                <th></th>
+                <th scope="col"><input type="checkbox" id="selectAll"/></th>
                 <th scope="col">Id</th>
                 <th scope="col">Employee Name</th>
                 <th scope="col">Department</th>
@@ -190,44 +197,51 @@ input:focus {
                     <form id="employeeForm" asp-controller="Employee" asp-action="Create" method="post" novalidate>
                         @Html.AntiForgeryToken()
                         <div class="form-group">
-                        <label for="inputName">Name</label>
+                        <label for="inputName" class="required">Name</label>
                         <input type="text" class="form-control" id="inputName" Name="EmployeeName" placeholder="Enter Employee Name" required/>
+                        <span class="text-danger" data-val-for="EmployeeName"></span>
                         </div>
                         <div class="form-group">
-                        <label for="inputDept">Department</label>
+                        <label for="inputDept" class="required">Department</label>
                         <select id="inputDept" class="form-select" name="DepartmentId" required>
                             <option value="" selected>Choose Department</option>
                         </select>
+                        <span class="text-danger" data-val-for="DepartmentId"></span>
                         </div>
                         <div class="form-group">
-                        <label for="inputPosition">Position</label>
+                        <label for="inputPosition" class="required">Position</label>
                         <input type="text" class="form-control" id="inputPosition" name="Position" required placeholder="Enter Position" />
+                        <span class="text-danger" data-val-for="Position"></span>
                         </div>
   
                         <div class="form-group">
-                            <label for="inputDate">Joining Date</label>
+                        <label for="inputDate" class="required">Joining Date</label>
                             <input type="date" class="form-control" id="inputDate" name="JoiningDate" required/>
+                            <span class="text-danger" data-val-for="JoiningDate"></span>
                         </div>
 
                         <div class="form-group">
-                            <label for="inputSalary">Salary</label>
+                        <label for="inputSalary" class="required">Salary</label>
                         <input type="number" step="0.01" min="0" class="form-control" id="inputSalary" name="Salary" placeholder="Enter Salary" required />
+                        <span class="text-danger" data-val-for="Salary"></span>
                         </div>
                         <div class="form-group">
-                            <label for="inputQual">Qualification</label>
+                        <label for="inputQual" class="required">Qualification</label>
                             <select id="inputQual" class="form-select" name="QualificationId" required>
                                 <option value="">Choose Qualification</option>
                             </select>
+                        <span class="text-danger" data-val-for="QualificationId"></span>
                         </div>
                         <div class="form-group">
-                            <label for="inputMobile">Mobile</label>
+                        <label for="inputMobile" class="required">Mobile</label>
                         <input type="text" class="form-control" id="inputMobile" maxlength="20" name="Mobile" placeholder="Enter Mobile Number" required />
+                        <span class="text-danger" data-val-for="Mobile"></span>
                         </div>
                         <div class="form-group">
-                            <label for="inputEmail">Email</label>
+                        <label for="inputEmail" class="required">Email</label>
                         <input type="email" class="form-control" id="inputEmail" name="Email" placeholder="Enter Email" required />
+                        <span class="text-danger" data-val-for="Email"></span>
                         </div>
-                    <div class="validation-errors text-danger mt-2"></div>
                     </form>
                 </div>
                 <div class="modal-footer">
@@ -250,40 +264,48 @@ input:focus {
                     <form id="editForm" asp-controller="Employee" asp-action="EditEmployee" method="post" novalidate>
                         @Html.AntiForgeryToken()
                         <div class="form-group">
-                            <label for="editName">Name</label>
+                            <label for="editName" class="required">Name</label>
                             <input type="text" class="form-control" id="editName" Name="EmployeeName" required />
+                        <span class="text-danger" data-val-for="EmployeeName"></span>
                         </div>
                         <div class="form-group">
-                            <label for="editDept">Department</label>
+                            <label for="editDept" class="required">Department</label>
                             <select id="editDept" class="form-select" name="DepartmentId" required>
                             </select>
+                        <span class="text-danger" data-val-for="DepartmentId"></span>
                         </div>
                         <div class="form-group">
-                            <label for="editPosition">Position</label>
+                        <label for="editPosition" class="required">Position</label>
                             <input type="text" class="form-control" id="editPosition" name="Position" required />
+                        <span class="text-danger" data-val-for="Position"></span>
                         </div>
 
                         <div class="form-group">
-                            <label for="editDate">Joining Date</label>
+                        <label for="editDate" class="required">Joining Date</label>
                             <input type="date" class="form-control" id="editDate" name="JoiningDate" required />
+                        <span class="text-danger" data-val-for="JoiningDate"></span>
                         </div>
 
                         <div class="form-group">
-                            <label for="editSalary">Salary</label>
+                        <label for="editSalary" class="required">Salary</label>
                             <input type="number" step="0.01" min="0" class="form-control" id="editSalary" name="Salary" required />
+                        <span class="text-danger" data-val-for="Salary"></span>
                         </div>
                         <div class="form-group">
-                            <label for="editQual">Qualification</label>
+                        <label for="editQual" class="required">Qualification</label>
                             <select id="editQual" class="form-select" name="QualificationId" required>
                             </select>
+                        <span class="text-danger" data-val-for="QualificationId"></span>
                         </div>
                         <div class="form-group">
-                            <label for="editMobile">Mobile</label>
+                        <label for="editMobile" class="required">Mobile</label>
                             <input type="text" class="form-control" id="editMobile" maxlength="20" name="Mobile" required />
+                        <span class="text-danger" data-val-for="Mobile"></span>
                         </div>
                         <div class="form-group">
-                            <label for="editEmail">Email</label>
+                        <label for="editEmail" class="required">Email</label>
                             <input type="email" class="form-control" id="editEmail" name="Email" required />
+                        <span class="text-danger" data-val-for="Email"></span>
                         </div>
                         <input type="hidden" id="editEmployeeId" name="Id" />
                     <div class="validation-errors text-danger mt-2"></div>
@@ -315,6 +337,16 @@ input:focus {
         </div>
     </div>
     </div>
+<div class="toast-container position-fixed bottom-0 start-0 p-3">
+    <div id="appToast" class="toast align-items-center text-bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
 <script>
     const inputDept = document.getElementById("inputDept");
     const inputQual = document.getElementById("inputQual");
@@ -336,17 +368,32 @@ input:focus {
     const editForm = document.getElementById("editForm");
     const employeeForm = document.getElementById("employeeForm");
 
+    const deletemainbtn = document.getElementById("deletemainbtn");
+    const checkboxes = document.querySelectorAll(".checkboxbatch");
+    const selectAll = document.getElementById("selectAll");
+
+
+    selectAll.addEventListener("change", () => {
+        checkboxes.forEach(check => {
+            check.checked = selectAll.checked;
+        })
+            const checkedboxes = document.querySelectorAll(".checkboxbatch:checked");
+
+            deletemainbtn.disabled = checkedboxes.length === 0;
+    })
+
+
 
         employeeForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-
-        clearMessage();
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
         clearValidationErrors(employeeForm);
 
         const formData = new FormData(employeeForm);
 
         const res = await fetch(employeeForm.action, {
             method: "POST",
+             headers: { "RequestVerificationToken" : token },
             body: formData
         });
 
@@ -363,13 +410,19 @@ input:focus {
 
         showMessage(data.message, "success");
 
-        setTimeout(() => location.reload(), 500);
+        setTimeout(() => location.reload(), 1000);
+    });
+
+    checkboxes.forEach(check => {
+        check.addEventListener("change", () => {
+                const checkedboxes = document.querySelectorAll(".checkboxbatch:checked");
+                deletemainbtn.disabled = checkedboxes.length === 0;
+        });
     });
 
     deletebtn.addEventListener("click", async () => {
         const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
         const employeeIds = [];
-        clearMessage();
         const checkedboxes = document.querySelectorAll(".checkboxbatch:checked");
         checkedboxes.forEach(checkedbox => {
         employeeIds.push(checkedbox.dataset.id);
@@ -392,20 +445,18 @@ input:focus {
         showMessage(data.message, "success");
             setTimeout(() => {
         location.reload();
-    }, 500);
+    }, 1000);
     });
 
 
 
     editbtn.forEach(btn => {
         btn.addEventListener("click", async () => {
-            clearMessage();
          const depres = await fetch("/Home/GetDepartments");
           if(!depres.ok) {
             ShowMessage("No Departments exist");
             return;
         }
-        console.log(rows.length);
         const departments = await depres.json();
         departments.forEach(department => {
             const option = document.createElement("option");
@@ -450,10 +501,11 @@ input:focus {
 
     editForm.addEventListener("submit", async(e) => {
         e.preventDefault();
-        clearMessage();
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
         const formData = new FormData(editForm);
         const res = await fetch(editForm.action, {
             method: "PUT",
+             headers: {"RequestVerificationToken" : token },
             body: formData
         });
         if(!res.ok) {
@@ -467,12 +519,11 @@ input:focus {
         showMessage(data.message, "success");
         setTimeout(() => {
             location.reload();
-       }, 500);
+       }, 1000);
     });
     
 
     searchBtn.addEventListener("click", () => {
-        clearMessage();
         hiddenKeyword.value = searchKeyword.value;
         filterForm.submit();
     });
@@ -483,7 +534,6 @@ input:focus {
     const msg = document.getElementById("msg");
 
     inputDept.addEventListener("change", async (e)=> {
-        clearMessage();
         inputQual.innerHTML = "";
         if(inputDept.value === "") {
             inputQual.disabled = true;
@@ -508,7 +558,6 @@ input:focus {
     })
 
     editDept.addEventListener("change", async (e)=> {
-        clearMessage();
         editQual.innerHTML = "";
         if(editDept.value === "") {
             editQual.disabled = true;
@@ -557,51 +606,112 @@ input:focus {
         });
     }
 
-    const showMessage = (message, type="info") => {
-        msg.textContent = message;
-            msg.classList.remove(
-        "d-none",
-        "alert-success",
-        "alert-danger",
-        "alert-warning",
-        "alert-info"
-    );
-       msg.classList.add(`alert-${type}`);
-    }
+    const showMessage = (message, type = "info") => {
 
-        const clearMessage = () => {
-        msg.textContent = "";
-        msg.classList.add("d-none");
-    }
+        const toastElement = document.getElementById("appToast");
+        const toastMessage = document.getElementById("toastMessage");
+
+        toastMessage.textContent = message;
+
+        toastElement.classList.remove(
+            "text-bg-success",
+            "text-bg-danger",
+            "text-bg-warning",
+            "text-bg-info"
+        );
+
+        toastElement.classList.add(`text-bg-${type}`);
+
+        const toast = bootstrap.Toast.getOrCreateInstance(toastElement, {
+            delay: 1000,
+            autohide: true
+        });
+
+        toast.show();
+    };
+
 
         const clearValidationErrors = (form) => {
-        form.querySelector(".validation-errors").innerHTML = "";
+            form.querySelectorAll("[data-val-for]").forEach(span => {
+             span.textContent = "";
+    });
     };
 
     const displayValidationErrors = async (form, response) => {
-        const errorContainer = form.querySelector(".validation-errors");
-        errorContainer.innerHTML = "";
 
         const data = await response.json();
         const errors = data.errors ?? data;
 
-        Object.values(errors).forEach(messages => {
-            if (!Array.isArray(messages)) {
-                messages = [messages];
-            }
+        Object.entries(errors).forEach(([field, messages]) => {
+        const errorSpan = form.querySelector(`[data-val-for="${field}"]`);
 
-            messages.forEach(message => {
-                const error = document.createElement("div");
-                error.textContent = message;
-                errorContainer.appendChild(error);
-            });
-        });
 
-        if (errorContainer.innerHTML === "") {
-            errorContainer.textContent = "Please check the entered details.";
+          if (!errorSpan) {
+            console.log(`No validation span found for ${field}`);
+            return;
+           }
+
+           if (!Array.isArray(messages)) {
+            messages = [messages];
         }
+
+           errorSpan.textContent = messages.join(", ");
+
+        });
     };
 
-    clearMessage();
+        const addModal = document.getElementById("exampleModal");
+
+    addModal.addEventListener("hidden.bs.modal", () => {
+        clearValidationErrors(employeeForm);
+        employeeForm.reset();
+    });
+
+        const editModal = document.getElementById("editModal");
+
+    editModal.addEventListener("hidden.bs.modal", () => {
+        clearValidationErrors(editForm);
+        editForm.reset();
+    });
+
+    const deleteModal = document.getElementById("#deleteModal");
+    deleteModal.addEventListener("show.bs.modal", function(event) {
+         const checkedboxes = document.querySelectorAll(".checkboxbatch:checked");
+
+        if (checkedboxes.length === 0) {
+            showMessage("Choose the employee to be deleted", "warning");
+            event.preventDefault();
+            return;
+        }
+    });
+
     InitializeDepartment();
+
+function clearValidationOnInput(form) {
+
+        if (!form) return;
+
+        form.querySelectorAll("input, select, textarea").forEach(field => {
+
+            function clearError() {
+                const error = form.querySelector(
+                    `[data-val-for="${field.name}"]`
+                );
+
+                if (error) {
+                    error.textContent = "";
+                }
+            }
+
+            field.addEventListener("input", clearError);
+            field.addEventListener("change", clearError);
+
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+        clearValidationOnInput(employeeForm);
+        clearValidationOnInput(editForm);
+    });
 </script>

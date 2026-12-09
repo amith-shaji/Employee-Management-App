@@ -43,7 +43,6 @@ namespace EmployeeManagement.Models
 
         [Required(ErrorMessage = "Mobile number is required")]
         [StringLength(20)]
-        [RegularExpression(@"^[6-9]\d{9}$", ErrorMessage ="Enter a valid 10-digit mobile number")]
         public string Mobile { get; set; } = "";
 
         [Required(ErrorMessage = "Email is required")]

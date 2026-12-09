@@ -34,6 +34,12 @@ h1, h2 {
         height: 16px;
         cursor: pointer;
     }
+
+    .required::after {
+        content: " *";
+        color: #d93025;
+        font-weight: bold;
+    }
 </style>
 
 @if (Model.Employeedetails != null)
@@ -81,7 +87,6 @@ h1, h2 {
                 </tbody>
             </table>
 
-            <div id="message" class="alert mt-4 d-none" role="alert"></div>
         </div>
         <div class="modal" id="editModal">
             <div class="modal-dialog">
@@ -95,43 +100,50 @@ h1, h2 {
                         <form id="editForm" asp-controller="Employee" asp-action="EditEmployee" method="post" novalidate>
                             @Html.AntiForgeryToken()
                             <div class="form-group">
-                                <label for="editName">Name</label>
+                                <label for="editName" class="required">Name</label>
                                 <input type="text" class="form-control" id="editName" Name="EmployeeName" required />
+                                <span class="text-danger" data-val-for="EmployeeName"></span>
                             </div>
                             <div class="form-group">
-                                <label for="editDept">Department</label>
+                                <label for="editDept" class="required">Department</label>
                                 <select id="editDept" class="form-select" name="DepartmentId" required>
                                 </select>
+                                <span class="text-danger" data-val-for="DepartmentId"></span>
                             </div>
                             <div class="form-group">
-                                <label for="editPosition">Position</label>
+                                <label for="editPosition" class="required">Position</label>
                                 <input type="text" class="form-control" id="editPosition" name="Position" required />
+                                <span class="text-danger" data-val-for="Position"></span>
                             </div>
 
                             <div class="form-group">
-                                <label for="editDate">Joining Date</label>
+                                <label for="editDate" class="required">Joining Date</label>
                                 <input type="date" class="form-control" id="editDate" name="JoiningDate" required />
+                                <span class="text-danger" data-val-for="JoiningDate"></span>
                             </div>
 
                             <div class="form-group">
-                                <label for="editSalary">Salary</label>
+                                <label for="editSalary" class="required">Salary</label>
                                 <input type="number" step="0.01" min="0" class="form-control" id="editSalary" name="Salary" required />
+                                <span class="text-danger" data-val-for="Salary"></span>
                             </div>
                             <div class="form-group">
-                                <label for="editQual">Qualification</label>
+                                <label for="editQual" class="required">Qualification</label>
                                 <select id="editQual" class="form-select" name="QualificationId" required>
                                 </select>
+                                <span class="text-danger" data-val-for="QualificationId"></span>
                             </div>
                             <div class="form-group">
-                                <label for="editMobile">Mobile</label>
+                                <label for="editMobile" class="required">Mobile</label>
                                 <input type="text" class="form-control" id="editMobile" maxlength="20" name="Mobile" required />
+                                <span class="text-danger" data-val-for="Mobile"></span>
                             </div>
                             <div class="form-group">
-                                <label for="editEmail">Email</label>
+                                <label for="editEmail" class="required">Email</label>
                                 <input type="email" class="form-control" id="editEmail" name="Email" required />
+                                <span class="text-danger" data-val-for="Email"></span>
                             </div>
                             <input type="hidden" id="editEmployeeId" name="Id" />
-                            <div class="validation-errors text-danger mt-2"></div>
                         </form>
                     </div>
                     <div class="modal-footer">
@@ -154,27 +166,30 @@ h1, h2 {
                         <form id="attendanceForm" asp-controller="Employee" asp-action="AddAttendance" method="post" novalidate>
                             @Html.AntiForgeryToken()
                             <div class="form-group">
-                                <label for="attendanceDate">Date</label>
+                                <label for="attendanceDate" class="required">Date</label>
                                 <input type="date" class="form-control" id="attendanceDate" Name="AttendanceDate" required />
+                                <span class="text-danger" data-val-for="AttendanceDate"></span>
                             </div>
                             <div class="form-group">
-                                <label for="attendanceStatus">Status</label>
+                                <label for="attendanceStatus" class="required">Status</label>
                                 <select id="attendanceStatus" class="form-select" name="StatusId" required>
                                     <option value="" selected>Select Status</option>
                                 </select>
+                                <span class="text-danger" data-val-for="StatusId"></span>
                             </div>
                             <div class="form-group">
                                 <label for="attendanceHours">Hours</label>
                                 <input type="number" class="form-control" id="attendanceHours" name="Hours"/>
+                                <span class="text-danger" data-val-for="Hours"></span>
                             </div> 
                             <div class="form-group">
                                 <label for="leaveType">Leave Type</label>
                                 <select id="leaveType" class="form-select" name="LeaveType">
                                     <option value = "" selected>Choose Leave Type</option>
                                 </select>
+                                <span class="text-danger" data-val-for="LeaveType"></span>
                             </div>
                             <input type="hidden" id="attendanceEmployeeId" name="EmployeeId" value="@Model.Employeedetails.Id" />
-                            <div class="validation-errors text-danger mt-2"></div>
                         </form>
                     </div>
                     <div class="modal-footer">
@@ -204,14 +219,14 @@ else
         <div class="mt-4 mb-2">
             <div class="d-flex justify-content-between">
             <h4 class="text-primary">Attendance Details</h4>
-                <button class="btn btn-danger border-1 rounded me-5" data-bs-toggle="modal" data-bs-target="#deleteattendanceModal">Delete Selected<i class="bi bi-trash"></i></button>
+                <button class="btn btn-danger border-1 rounded me-5" data-bs-toggle="modal" data-bs-target="#deleteattendanceModal" id="deletemainbtn" disabled>Delete Selected<i class="bi bi-trash"></i></button>
            </div>
             <hr class="border-primary opacity-50" />
         </div>
             <table class="table border table-striped table-bordered text-center align-middle table-hover mb-0 " id="employee">
                 <thead class="text-center align-middle">
                     <tr class="table-primary">
-                        <th></th>
+                    <th><input type="checkbox" id="selectAll" /></th>
                         <th scope="col">Id</th>
                         <th scope="col">Date</th>
                         <th scope="col">Status</th>
@@ -247,30 +262,29 @@ else
                         <form id="editattendanceForm" asp-controller="Employee" asp-action="EditAttendance" method="post" novalidate>
                             @Html.AntiForgeryToken()
                             <div class="form-group">
-                                <label for="aDate">Date</label>
+                                <label for="aDate" class="required">Date</label>
                                 <input type="date" class="form-control" id="aDate" Name="AttendanceDate" required />
+                                <span class="text-danger" data-val-for="AttendanceDate"></span>
                             </div>
                             <div class="form-group">
-                                <label for="aStatus">Status</label>
+                                <label for="aStatus" class="required">Status</label>
                                 <select id="aStatus" class="form-select" name="StatusId" required>
                                 </select>
+                                <span class="text-danger" data-val-for="StatusId"></span>
                             </div>
                             <div class="form-group">
                                 <label for="aHours">Hours</label>
                                 <input type="number" class="form-control" id="aHours" name="Hours" />
+                                <span class="text-danger" data-val-for="Hours"></span>
                             </div>
                             <div class="form-group">
                                 <label for="leave">Leave Type</label>
                                 <select id="leave" class="form-select" name="LeaveType">
-                                        <option value="0">Casual Leave</option>
-                                        <option value="1">Sick Leave</option>
-                                        <option value="2">Earned Leave</option>
-                                        <option value="3">Unpaid Leave</option>
                                 </select>
+                                <span class="text-danger" data-val-for="LeaveType"></span>
                             </div>
                             <input type="hidden" id="attendanceEmployeeId" name="EmployeeId" value="@Model.Employeedetails.Id" />
                             <input type="hidden" id="attendanceId" name="Id"/>
-                            <div class="validation-errors text-danger mt-2"></div>
                         </form>
                     </div>
                     <div class="modal-footer">
@@ -300,10 +314,19 @@ else
         </div>
     </div>
 </div>
+<div class="toast-container position-fixed bottom-0 start-0 p-3">
+    <div id="appToast" class="toast align-items-center text-bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
 <script>
     const editbtn = document.getElementById("editbtn");
     const editForm = document.getElementById("editForm");
-    const msg = document.getElementById("message");
     const editName = document.getElementById("editName");
     const editPosition = document.getElementById("editPosition");
     const editDate = document.getElementById("editDate");
@@ -317,7 +340,7 @@ else
 
     const attendanceStatus = document.getElementById("attendanceStatus");
     const hours = document.getElementById("attendanceHours");
-    const leavetype = document.getElementById("leaveType");
+    const leaveType = document.getElementById("leaveType");
     const attendanceForm = document.getElementById("attendanceForm");
     const attendanceBtn = document.getElementById("attendancebtn");
 
@@ -332,6 +355,8 @@ else
     const attendanceId = document.getElementById("attendanceId");
 
     const checkboxes = document.querySelectorAll(".checkboxbatch:checked");
+    const checkboxAll = document.querySelectorAll(".checkboxbatch");
+    const deletemainbtn = document.getElementById("deletemainbtn");
 
 
     editbtn.addEventListener("click", async() => {
@@ -382,7 +407,6 @@ else
         });
 
         editDept.addEventListener("change", async (e)=> {
-        clearMessage();
         editQual.innerHTML = "";
         if(editDept.value === "") {
             editQual.disabled = true;
@@ -408,11 +432,12 @@ else
 
     editForm.addEventListener("submit", async(e) => {
         e.preventDefault();
-        clearMessage();
+          const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
         clearValidationErrors(editForm);
         const formData = new FormData(editForm);
         const res = await fetch(editForm.action, {
             method: "PUT",
+             headers: {"RequestVerificationToken" : token },
             body: formData
         });
         if(!res.ok) {
@@ -426,29 +451,37 @@ else
         showMessage(data.message, "success");
         setTimeout(() => {
             location.reload();
-    }, 500);
+    }, 1000);
     });
 
-    const showMessage = (message, type="info") => {
-        msg.textContent = message;
-            msg.classList.remove(
-        "d-none",
-        "alert-success",
-        "alert-danger",
-        "alert-warning",
-        "alert-info"
-    );
-       msg.classList.add(`alert-${type}`);
-    }
+     const showMessage = (message, type = "info") => {
 
-        const clearMessage = () => {
-        msg.textContent = "";
-        msg.classList.add("d-none");
-    }
+         const toastElement = document.getElementById("appToast");
+         const toastMessage = document.getElementById("toastMessage");
+
+         toastMessage.textContent = message;
+
+         toastElement.classList.remove(
+             "text-bg-success",
+             "text-bg-danger",
+             "text-bg-warning",
+             "text-bg-info"
+         );
+
+         toastElement.classList.add(`text-bg-${type}`);
+
+         const toast = bootstrap.Toast.getOrCreateInstance(toastElement, {
+             delay: 1000,
+             autohide: true
+         });
+
+         toast.show();
+     };
 
     async function initializeStatus() {
 
         leaveType.disabled = true;
+         leaveType.value = "";
         hours.disabled = true;
 
         const res = await fetch("/Employee/GetStatus");
@@ -467,9 +500,9 @@ else
 
     if(attendanceStatus) {
     attendanceStatus.addEventListener("change", async () => {
-        console.log(attendanceStatus.value);
         if(attendanceStatus.value == 1) {
            leaveType.disabled = true;
+            leaveType.value = "";
            hours.disabled = false;
         } else {
             leaveType.disabled = false;
@@ -493,13 +526,15 @@ else
     if(attendanceForm) {
     attendanceForm.addEventListener("submit", async(e) => {
         e.preventDefault();
-        clearMessage();
+          const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
         clearValidationErrors(attendanceForm);
         const formData = new FormData(attendanceForm);
         const res = await fetch(attendanceForm.action, {
             method: "POST",
+             headers: {"RequestVerificationToken" : token },
             body: formData
         })
+
         if(!res.ok) {
             await displayValidationErrors(attendanceForm, res);
             return;
@@ -511,14 +546,14 @@ else
         showMessage(data.message, "success");
                setTimeout(() => {
             location.reload();
-    }, 500);
+    }, 1000);
     });
     }
+
 
     if(editattendancebtn) {
    editattendancebtn.forEach(btn => {
      btn.addEventListener("click", async () => {
-        clearMessage();
         aStatus.innerHTML = "";
 
          attendanceLeaveType.disabled = true;
@@ -536,6 +571,8 @@ else
             option.value = status.id;
             aStatus.append(option);
         });
+
+        await loadLeaveTypes();
         let AttendId = btn.dataset.id;
         const res = await fetch(`/Employee/GetAttendanceDetails?AttendanceId=${AttendId}`);
         if(!res.ok) {
@@ -544,10 +581,10 @@ else
             return;
         }
         const data = await res.json();
+        
         attendanceDate.value = data.attendanceDate;
         aStatus.value = data.statusId;
         attendanceHours.value = data.hours;
-        console.log(data.leaveType);
         attendanceLeaveType.value = data.leaveType;
         attendanceId.value = data.id;
          if(aStatus.value == 1) {
@@ -565,34 +602,41 @@ else
 
         if(aStatus.value == 1) {
            attendanceLeaveType.disabled = true;
+            attendanceLeaveType.value = "";
            attendanceHours.disabled = false;
         } else {
             attendanceLeaveType.disabled = false;
             attendanceHours.disabled = true;
-            const res = await fetch("/Employee/GetLeaveTypes");
-        if(!res.ok) {
-            showMessage("No Leave Type found");
-            return;
-        }
-        const data = await res.json();
-        data.forEach(type => {
-            const option = document.createElement("option");
-            option.textContent = type;
-            option.value = type;
-            attendanceLeaveType.append(option);
-        });
+            await loadLeaveTypes();
         }
     });
+    }
+
+    async function loadLeaveTypes() {
+        attendanceLeaveType.innerHTML = "";
+         const res = await fetch("/Employee/GetLeaveTypes");
+         if(!res.ok) {
+             showMessage("No Leave Type found");
+             return;
+         }
+         const data = await res.json();
+         data.forEach((type, index) => {
+             const option = document.createElement("option");
+             option.textContent = type;
+             option.value = index;
+             attendanceLeaveType.append(option);
+         });
     }
 
     if(editAttendanceForm) {
     editAttendanceForm.addEventListener("submit", async(e) => {
         e.preventDefault();
-        clearMessage();
+          const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
         clearValidationErrors(editAttendanceForm);
         const formData = new FormData(editAttendanceForm);
         const res = await fetch("/Employee/EditAttendance",{
             method: "PUT",
+             headers: {"RequestVerificationToken" : token },
             body: formData
         });
         if(!res.ok) {
@@ -606,14 +650,33 @@ else
         showMessage(data.message, "success");
         setTimeout(()=>{
             location.reload();
-        }, 500);
+        }, 1000);
     });
     }
+
+     const selectAll = document.getElementById("selectAll");
+     selectAll.addEventListener("change", () => {
+         checkboxAll.forEach(check => {
+             check.checked = selectAll.checked;
+         })
+             const checkedboxes = document.querySelectorAll(".checkboxbatch:checked");
+
+             deletemainbtn.disabled = checkedboxes.length === 0;
+     })
+
+    checkboxAll.forEach(check => {
+        check.addEventListener("change", () => {
+
+            const checkedboxes = document.querySelectorAll(".checkboxbatch:checked");
+
+            deletemainbtn.disabled = checkedboxes.length === 0;
+        });
+    });
 
     if(deletebtn)
     {
     deletebtn.addEventListener("click", async() => {
-        clearMessage();
+         const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
         const checkboxes = document.querySelectorAll(".checkboxbatch:checked");
         const attendanceIds = [];
         checkboxes.forEach(checkbox => {
@@ -625,7 +688,8 @@ else
         }
         const res = await fetch('/Employee/DeleteAttendance', {
         method: "DELETE",
-        headers: {"Content-Type": "application/json"},
+         headers: {"Content-Type": "application/json",
+             "RequestVerificationToken" : token },
         body: JSON.stringify(attendanceIds),
         })
 
@@ -639,45 +703,98 @@ else
         showMessage(data.message, "success");
         setTimeout(() => {
             location.reload();
-        }, 500);
+        }, 1000);
     });
     }
 
      const clearValidationErrors = (form) => {
-        form.querySelector(".validation-errors").innerHTML = "";
-    };
+         form.querySelectorAll("[data-val-for]").forEach(span => {
+         span.textContent = "";
+     });
+     }
 
-        const displayValidationErrors = async (form, response) => {
-        const errorContainer = form.querySelector(".validation-errors");
-        errorContainer.innerHTML = "";
+         const displayValidationErrors = async (form, response) => {
 
-        const responseText = await response.text();
+         const data = await response.json();
+         const errors = data.errors ?? data;
 
-        let data;
+         Object.entries(errors).forEach(([field, messages]) => {
+         const errorSpan = form.querySelector(`[data-val-for="${field}"]`);
 
-        try {
-            data = JSON.parse(responseText);
-        }
-        catch {
-            console.error("Server response:", responseText);
-            errorContainer.textContent = "Something went wrong.";
-            return;
-        }
 
-        const errors = data.errors ?? data;
-
-        Object.values(errors).forEach(messages => {
-            if (!Array.isArray(messages)) {
-                messages = [messages];
+           if (!errorSpan) {
+             console.log(`No validation span found for ${field}`);
+             return;
             }
 
-            messages.forEach(message => {
-                const error = document.createElement("div");
-                error.textContent = message;
-                errorContainer.appendChild(error);
-            });
-        });
-    };
+            if (!Array.isArray(messages)) {
+             messages = [messages];
+         }
+
+            errorSpan.textContent = messages.join(", ");
+
+         });
+     };
+
+
+      const editModal = document.getElementById("editModal");
+
+      const attendanceModal = document.getElementById("attendanceModal");
+
+      const editattendanceModal = document.getElementById("editattendanceModal");
+
+      if(attendanceModal)
+      {
+      attendanceModal.addEventListener("hidden.bs.modal", () => {
+         clearValidationErrors(attendanceForm);
+         attendanceForm.reset();
+     });
+     }
+
+     if(editModal){
+               editModal.addEventListener("hidden.bs.modal", () => {
+          clearValidationErrors(editForm);
+          editForm.reset();
+      });
+     }
+
+     if(editattendanceModal)
+     {
+      editattendanceModal.addEventListener("hidden.bs.modal", () => {
+          clearValidationErrors(editAttendanceForm);
+          editAttendanceForm.reset();
+      });
+     }
+
 
     initializeStatus();
+
+     function clearValidationOnInput(form) {
+
+         if (!form) return;
+
+         form.querySelectorAll("input, select, textarea").forEach(field => {
+
+             function clearError() {
+                 const error = form.querySelector(
+                     `[data-val-for="${field.name}"]`
+                 );
+
+                 if (error) {
+                     error.textContent = "";
+                 }
+             }
+
+             field.addEventListener("input", clearError);
+             field.addEventListener("change", clearError);
+
+         });
+     }
+
+     document.addEventListener("DOMContentLoaded", () => {
+     clearValidationOnInput(editForm);
+     clearValidationOnInput(attendanceForm);
+     clearValidationOnInput(editAttendanceForm);
+
+     });
 </script>

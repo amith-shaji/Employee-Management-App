@@ -78,7 +78,7 @@ namespace EmployeeManagement.Controllers
                         sqlCommand.Parameters.Add("@Position", SqlDbType.NVarChar, 50).Value = employeeViewModel.Position;
 
                     if (employeeViewModel.JoiningDate.HasValue)
-                        sqlCommand.Parameters.Add("@Date", SqlDbType.Date).Value = employeeViewModel.JoiningDate;
+                        sqlCommand.Parameters.Add("@Date", SqlDbType.Date).Value = employeeViewModel.JoiningDate.Value;
 
 
                     if (employeeViewModel.Salary.HasValue)
@@ -119,20 +119,22 @@ namespace EmployeeManagement.Controllers
         [HttpGet]
         public IActionResult GetQualifications(long? departmentId)
         {
-            List<Qualification> qualifications = [];
-
+            
             if (!departmentId.HasValue || departmentId.Value <= 0)
             {
                 return BadRequest("Please provide a valid department ID.");
             }
 
+            List<Qualification> qualifications = [];
+
+
             using (SqlConnection connection = _dbConnection.CreateConnection())
             {
                 connection.Open();
-                StringBuilder query = new StringBuilder("SELECT * from Qualification WHERE DepartmentId = @deptId");
+                StringBuilder query = new StringBuilder("SELECT Id, QualificationName, DepartmentId from Qualification WHERE DepartmentId = @deptId");
                 using (SqlCommand sqlCommand = new SqlCommand(query.ToString(), connection))
                 {
-                    sqlCommand.Parameters.Add("@deptId", SqlDbType.BigInt).Value = departmentId;
+                    sqlCommand.Parameters.Add("@deptId", SqlDbType.BigInt).Value = departmentId.Value;
                     using SqlDataReader reader = sqlCommand.ExecuteReader();
                     while(reader.Read())
                     {
